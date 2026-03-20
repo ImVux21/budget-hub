@@ -1,0 +1,167 @@
+services:
+  authentication-db:
+    image: postgres:latest
+    container_name: authentication-db
+    environment:
+      POSTGRES_DB: authentication-db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: user
+    ports:
+      - "5433:5432"
+    volumes:
+      - authentication-data:/var/lib/postgresql/data
+
+  budget-db:
+    image: postgres:latest
+    container_name: budget-db
+    environment:
+      POSTGRES_DB: budget-db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: user
+      KAFKA_BROKER: kafka:9092
+    ports:
+      - "5434:5432"
+    volumes:
+      - budget-data:/var/lib/postgresql/data
+
+  notification-db:
+    image: postgres:latest
+    container_name: notification-db
+    environment:
+      POSTGRES_DB: notification-db
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: user
+    ports:
+      - "5435:5432"
+    volumes:
+      - notification-data:/var/lib/postgresql/data
+
+  payment-db:
+    image: postgres:latest
+    container_name: payment-db
+    environment:
+        POSTGRES_DB: payment-db
+        POSTGRES_USER: user
+        POSTGRES_PASSWORD: user
+    ports:
+        - "5436:5432"
+    volumes:
+        - payment-data:/var/lib/postgresql/data
+
+  zookeeper:
+    image: wurstmeister/zookeeper:latest
+    container_name: zookeeper
+    ports:
+      - "2181:2181"
+
+  kafka:
+    image: wurstmeister/kafka:latest
+    container_name: kafka
+    ports:
+      - "9092:9092"
+    expose:
+      - "9093"
+    environment:
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INSIDE:PLAINTEXT,OUTSIDE:PLAINTEXT
+      KAFKA_LISTENERS: INSIDE://0.0.0.0:9093,OUTSIDE://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: INSIDE://kafka:9093,OUTSIDE://localhost:9092
+      KAFKA_INTER_BROKER_LISTENER_NAME: OUTSIDE
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+    depends_on:
+      - zookeeper
+
+  redis:
+    image: redis:latest
+    container_name: redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
+  portal-microservice:
+    build:
+      context: ./portalMicroservice/
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9093
+
+  budget-microservice:
+    build:
+      context: ./server/budgetMicroservice/
+      dockerfile: Dockerfile
+    ports:
+      - "8082:8082"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://budget-db:5432/budget-db
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: user
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9093
+    depends_on:
+      - budget-db
+
+  notification-microservice:
+    build:
+      context: ./server/notificationMicroservice/
+      dockerfile: Dockerfile
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://notification-db:5432/notification-db
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: user
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9093
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      - notification-db
+      - redis
+
+  payment-microservice:
+    build:
+      context: ./server/paymentMicroservice/
+      dockerfile: Dockerfile
+    ports:
+      - "8084:8084"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://payment-db:5432/payment-db
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: user
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9093
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      - payment-db
+      - redis
+
+  authentication-microservice:
+    build:
+      context: ./server/authenticationMicroservice/
+      dockerfile: Dockerfile
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://authentication-db:5432/authentication-db
+      SPRING_DATASOURCE_USERNAME: user
+      SPRING_DATASOURCE_PASSWORD: user
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9093
+    depends_on:
+      - authentication-db
+
+  stripe-cli:
+    image: stripe/stripe-cli:latest
+    container_name: stripe-cli
+    command: [ "listen", "--forward-to", "http://host.docker.internal:8084/api/v1/webhook/stripe"]
+    environment:
+      STRIPE_API_KEY: ${STRIPE_PRIVATE_KEY}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_KEY}
+    ports:
+      - "12111:12111"
+
+volumes:
+  authentication-data:
+  budget-data:
+  notification-data:
+  redis-data:
+  payment-data:
