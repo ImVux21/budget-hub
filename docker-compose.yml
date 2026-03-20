@@ -80,7 +80,7 @@ services:
 
   portal-microservice:
     build:
-      context: ./portalMicroservice/
+      context: ./server/portalMicroservice/
       dockerfile: Dockerfile
     ports:
       - "8080:8080"
