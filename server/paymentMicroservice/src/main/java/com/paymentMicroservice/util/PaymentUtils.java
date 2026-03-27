@@ -6,10 +6,6 @@ import com.paymentMicroservice.dto.CreatePaymentItemDTO;
 import com.paymentMicroservice.dto.SessionRequestDTO;
 import com.paymentMicroservice.model.FailedPayment;
 import com.paymentMicroservice.repository.FailedPaymentRepository;
-import com.stripe.model.Customer;
-import com.stripe.net.RequestOptions;
-import com.stripe.param.checkout.SessionCreateParams;
-
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -67,63 +63,6 @@ public class PaymentUtils {
         failedPaymentRepository.save(failedPayment);
     }
 
-    public static SessionCreateParams.Builder initializeSessionBuilder(Customer customer) {
-        return SessionCreateParams.builder()
-                .setMode(SessionCreateParams.Mode.PAYMENT)
-                .setCustomer(customer.getId())
-                .setSuccessUrl("https://localhost:4200/success?session_id={CHECKOUT_SESSION_ID}")
-                .setCancelUrl("https://localhost:4200/cancel")
-                .addPaymentMethodType(SessionCreateParams.PaymentMethodType.SEPA_DEBIT)
-                .addPaymentMethodType(SessionCreateParams.PaymentMethodType.CARD)
-                .addPaymentMethodType(SessionCreateParams.PaymentMethodType.MULTIBANCO)
-                .addPaymentMethodType(SessionCreateParams.PaymentMethodType.REVOLUT_PAY)
-                .addPaymentMethodType(SessionCreateParams.PaymentMethodType.PAYPAL);
-    }
-
-    public static void addLineItemsToSession(SessionRequestDTO sessionRequestDTO, SessionCreateParams.Builder sessionBuilder) {
-        for (CreatePaymentItemDTO item : sessionRequestDTO.getItems()) {
-            SessionCreateParams.LineItem.PriceData.ProductData productData = buildProductData(item);
-            SessionCreateParams.LineItem.PriceData priceData = buildPriceData(item, sessionRequestDTO, productData);
-
-            sessionBuilder.addLineItem(
-                    SessionCreateParams.LineItem.builder()
-                            .setQuantity(1L)
-                            .setPriceData(priceData)
-                            .build()
-            );
-        }
-    }
-
-    public static RequestOptions setIdempotencyKey(String idempotencyKey) {
-        return RequestOptions.builder()
-                .setIdempotencyKey(idempotencyKey)
-                .build();
-    }
-
-    private static SessionCreateParams.LineItem.PriceData.ProductData buildProductData(CreatePaymentItemDTO item) {
-        SessionCreateParams.LineItem.PriceData.ProductData.Builder productDataBuilder =
-                SessionCreateParams.LineItem.PriceData.ProductData.builder()
-                        .putMetadata("supplier_id", item.getSupplierId().toString())
-                        .setName(item.getId());
-
-        if (item.getBudgetTypeId() != null) {
-            productDataBuilder.putMetadata("budgetType_id", item.getBudgetTypeId().toString());
-        }
-        if (item.getBudgetSubtypeId() != null) {
-            productDataBuilder.putMetadata("budgetSubtype_id", item.getBudgetSubtypeId().toString());
-        }
-
-        return productDataBuilder.build();
-    }
-
-    private static SessionCreateParams.LineItem.PriceData buildPriceData(CreatePaymentItemDTO item, SessionRequestDTO sessionRequestDTO,
-                                                                         SessionCreateParams.LineItem.PriceData.ProductData productData) {
-        return SessionCreateParams.LineItem.PriceData.builder()
-                .setProductData(productData)
-                .setCurrency(sessionRequestDTO.getCurrency())
-                .setUnitAmountDecimal(BigDecimal.valueOf((item.getAmount() * (1 + item.getIvaRate())) * 100))
-                .build();
-    }
 
     private static void extractItemsMetadata(CreatePaymentItemDTO[] items, Map<String, Map<String, String>> itemsMetadata, double[] ivaRate) {
         for (CreatePaymentItemDTO item : items) {

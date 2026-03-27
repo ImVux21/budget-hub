@@ -17,7 +17,5 @@ export type { SessionRequestDto } from './models/session-request-dto';
 export type { SessionResponseDto } from './models/session-response-dto';
 export type { SignInRequestDto } from './models/sign-in-request-dto';
 export type { SortDto } from './models/sort-dto';
-export type { StripeCardTokenDto } from './models/stripe-card-token-dto';
-export type { StripeSepaTokenDto } from './models/stripe-sepa-token-dto';
 export type { SupplierDto } from './models/supplier-dto';
 export type { UserCredentialsDto } from './models/user-credentials-dto';

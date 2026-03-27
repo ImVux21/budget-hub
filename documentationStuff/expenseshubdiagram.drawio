@@ -163,7 +163,7 @@
         <mxCell id="mx-fiauWX2-0beVSpEYA-1" value="" style="whiteSpace=wrap;html=1;aspect=fixed;" parent="1" vertex="1">
           <mxGeometry x="526" y="-140" width="68" height="68" as="geometry" />
         </mxCell>
-        <mxCell id="mx-fiauWX2-0beVSpEYA-2" value="&lt;span style=&quot;font-size: 18px;&quot;&gt;&lt;b&gt;Stripe&lt;br&gt;API&lt;/b&gt;&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" parent="1" vertex="1">
+        <mxCell id="mx-fiauWX2-0beVSpEYA-2" value="&lt;span style=&quot;font-size: 18px;&quot;&gt;&lt;b&gt;MoMo&lt;br&gt;API&lt;/b&gt;&lt;/span&gt;" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;" parent="1" vertex="1">
           <mxGeometry x="528.62" y="-134" width="62.75" height="56" as="geometry" />
         </mxCell>
         <mxCell id="mx-fiauWX2-0beVSpEYA-3" value="" style="endArrow=classic;startArrow=classic;html=1;rounded=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;exitX=0.5;exitY=0;exitDx=0;exitDy=0;" parent="1" source="y5lFJaWxc8QFZob6w4_z-6" target="mx-fiauWX2-0beVSpEYA-1" edge="1">

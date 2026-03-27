@@ -122,34 +122,6 @@ public class KafkaProducerConfig {
     }
 
     @Bean
-    public ProducerFactory<String, StripeCardTokenDTO> stripeCardTokenProducerFactory() {
-        Map<String, Object> configProps = new HashMap<>();
-        configProps.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
-        configProps.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
-        configProps.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
-        return new DefaultKafkaProducerFactory<>(configProps);
-    }
-
-    @Bean
-    public KafkaTemplate<String, StripeCardTokenDTO> stripeCardTokenKafkaTemplate() {
-        return new KafkaTemplate<>(stripeCardTokenProducerFactory());
-    }
-
-    @Bean
-    public ProducerFactory<String, StripeSepaTokenDTO> stripeSepaTokenProducerFactory() {
-        Map<String, Object> configProps = new HashMap<>();
-        configProps.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
-        configProps.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
-        configProps.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
-        return new DefaultKafkaProducerFactory<>(configProps);
-    }
-
-    @Bean
-    public KafkaTemplate<String, StripeSepaTokenDTO> stripeSepaTokenKafkaTemplate() {
-        return new KafkaTemplate<>(stripeSepaTokenProducerFactory());
-    }
-
-    @Bean
     public ProducerFactory<String, FailedToCancelPaymentException> failedToCancelPaymentExceptionProducerFactory() {
         Map<String, Object> configProps = new HashMap<>();
         configProps.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
@@ -159,7 +131,7 @@ public class KafkaProducerConfig {
     }
 
     @Bean
-    public KafkaTemplate<String, FailedToCancelPaymentException> stripeFailedToCancelPaymentExceptionKafkaTemplate() {
+    public KafkaTemplate<String, FailedToCancelPaymentException> failedToCancelPaymentExceptionKafkaTemplate() {
         return new KafkaTemplate<>(failedToCancelPaymentExceptionProducerFactory());
     }
 
@@ -173,7 +145,7 @@ public class KafkaProducerConfig {
     }
 
     @Bean
-    public KafkaTemplate<String, FailedToConfirmPaymentException> stripeFailedToConfirmPaymentExceptionKafkaTemplate() {
+    public KafkaTemplate<String, FailedToConfirmPaymentException> failedToConfirmPaymentExceptionKafkaTemplate() {
         return new KafkaTemplate<>(failedToConfirmPaymentExceptionProducerFactory());
     }
 
@@ -203,34 +175,6 @@ public class KafkaProducerConfig {
     @Bean
     public KafkaTemplate<String, RefundException> refundNotPossibleExceptionKafkaTemplate() {
         return new KafkaTemplate<>(refundNotPossibleExceptionProducerFactory());
-    }
-
-    @Bean
-    public ProducerFactory<String, StripeCardTokenCreationException> stripeCardTokenCreationExceptionProducerFactory() {
-        Map<String, Object> configProps = new HashMap<>();
-        configProps.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
-        configProps.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
-        configProps.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
-        return new DefaultKafkaProducerFactory<>(configProps);
-    }
-
-    @Bean
-    public KafkaTemplate<String, StripeCardTokenCreationException> stripeCardTokenCreationExceptionKafkaTemplate() {
-        return new KafkaTemplate<>(stripeCardTokenCreationExceptionProducerFactory());
-    }
-
-    @Bean
-    public ProducerFactory<String, StripeSepaTokenCreationException> stripeSepaTokenCreationExceptionProducerFactory() {
-        Map<String, Object> configProps = new HashMap<>();
-        configProps.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
-        configProps.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
-        configProps.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
-        return new DefaultKafkaProducerFactory<>(configProps);
-    }
-
-    @Bean
-    public KafkaTemplate<String, StripeSepaTokenCreationException> stripeSepaTokenCreationExceptionKafkaTemplate() {
-        return new KafkaTemplate<>(stripeSepaTokenCreationExceptionProducerFactory());
     }
 
     @Bean

@@ -87,7 +87,7 @@ public class NotificationServiceImplTest {
     }
 
     @Test
-    public void testHandleEmailNotificationStripeReceipt() throws FailedToSendEmailException, MessagingException, IOException {
+    public void testHandleEmailNotificationPaymentReceipt() throws FailedToSendEmailException, MessagingException, IOException {
         Notification notification = new Notification();
         when(notificationMapper.toEntity(notificationRequestDTO)).thenReturn(notification);
         when(notificationRepository.save(notification)).thenReturn(notification);
@@ -96,7 +96,7 @@ public class NotificationServiceImplTest {
         MimeMessage mimeMessage = prepareMimeMessage();
         doNothing().when(emailSender).send(mimeMessage);
 
-        notificationService.handleEmailNotificationStripeReceipt(notificationRequestDTO);
+        notificationService.handleEmailNotificationPaymentReceipt(notificationRequestDTO);
 
         verify(notificationRepository).save(notification);
         assertEquals(SENT, notification.getStatus());
@@ -141,7 +141,7 @@ public class NotificationServiceImplTest {
         dto.setRecipient("test@domain.com");
         dto.setAttachment(Base64.getEncoder().encodeToString("attachment-content".getBytes()));
         dto.setResetLink("http://localhost:8080/api/v1/auth/reset-password?token=abc123xyz");
-        dto.setStripeReceiptUrl("https://stripe.com/receipts/example123");
+        dto.setReceiptUrl("https://example.com/receipt/example123");
         return dto;
     }
 

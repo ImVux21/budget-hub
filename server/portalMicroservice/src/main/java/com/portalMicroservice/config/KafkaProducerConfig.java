@@ -206,33 +206,6 @@ public class KafkaProducerConfig {
         return new KafkaTemplate<>(refundChargeRequestProducerFactory());
     }
 
-    @Bean
-    public ProducerFactory<String, StripeCardTokenDTO> stripeCardTokenProducerFactory() {
-        Map<String, Object> configProps = new HashMap<>();
-        configProps.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
-        configProps.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
-        configProps.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
-        return new DefaultKafkaProducerFactory<>(configProps);
-    }
-
-    @Bean
-    public KafkaTemplate<String, StripeCardTokenDTO> stripeCardTokenkafkaTemplate() {
-        return new KafkaTemplate<>(stripeCardTokenProducerFactory());
-    }
-
-    @Bean
-    public ProducerFactory<String, StripeSepaTokenDTO> stripeSepaTokenProducerFactory() {
-        Map<String, Object> configProps = new HashMap<>();
-        configProps.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
-        configProps.put(ProducerConfig.KEY_SERIALIZER_CLASS_CONFIG, StringSerializer.class);
-        configProps.put(ProducerConfig.VALUE_SERIALIZER_CLASS_CONFIG, JsonSerializer.class);
-        return new DefaultKafkaProducerFactory<>(configProps);
-    }
-
-    @Bean
-    public KafkaTemplate<String, StripeSepaTokenDTO> stripeSepaTokenDTOkafkaTemplate() {
-        return new KafkaTemplate<>(stripeSepaTokenProducerFactory());
-    }
 
     @Bean
     public ProducerFactory<String, SessionRequestDTO> sessionRequestProducerFactory() {

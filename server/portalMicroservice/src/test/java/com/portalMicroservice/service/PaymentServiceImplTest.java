@@ -31,11 +31,7 @@ class PaymentServiceImplTest {
     @Mock
     private KafkaTemplate<String, RefundChargeRequestDTO> kafkaRefundTemplate;
 
-    @Mock
-    private KafkaTemplate<String, StripeCardTokenDTO> kafkaStripeCardTokenTemplate;
 
-    @Mock
-    private KafkaTemplate<String, StripeSepaTokenDTO> kafkaStripeSepaTokenTemplate;
 
     @Mock
     private KafkaTemplate<String, SessionRequestDTO> kafkaSessionRequestTemplate;
@@ -52,11 +48,7 @@ class PaymentServiceImplTest {
     @Mock
     private ConcurrentHashMap<String, CompletableFuture<RefundChargeRequestDTO>> pendingRefundRequests;
 
-    @Mock
-    private ConcurrentHashMap<UUID, CompletableFuture<StripeCardTokenDTO>> pendingCardTokenRequests;
 
-    @Mock
-    private ConcurrentHashMap<UUID, CompletableFuture<StripeSepaTokenDTO>> pendingSepaTokenRequests;
 
     private UUID correlationId;
 
@@ -68,9 +60,7 @@ class PaymentServiceImplTest {
 
     private RefundChargeRequestDTO refundChargeRequestDTO;
 
-    private StripeCardTokenDTO stripeCardTokenDTO;
 
-    private StripeSepaTokenDTO stripeSepaTokenDTO;
 
     private SessionRequestDTO sessionRequestDTO;
 
@@ -94,11 +84,7 @@ class PaymentServiceImplTest {
         refundChargeRequestDTO = new RefundChargeRequestDTO();
         refundChargeRequestDTO.setPaymentIntentId(String.valueOf(paymentIntentId));
 
-        stripeCardTokenDTO = new StripeCardTokenDTO();
-        stripeCardTokenDTO.setCorrelationId(correlationId);
 
-        stripeSepaTokenDTO = new StripeSepaTokenDTO();
-        stripeSepaTokenDTO.setCorrelationId(correlationId);
 
         sessionRequestDTO = new SessionRequestDTO();
         sessionRequestDTO.setCorrelationId(correlationId);
@@ -125,13 +111,7 @@ class PaymentServiceImplTest {
         pendingRefundRequestsField.setAccessible(true);
         pendingRefundRequests = (ConcurrentHashMap<String, CompletableFuture<RefundChargeRequestDTO>>) pendingRefundRequestsField.get(paymentService);
 
-        Field pendingCardTokenRequestsField = PaymentServiceImpl.class.getDeclaredField("pendingCardTokenRequests");
-        pendingCardTokenRequestsField.setAccessible(true);
-        pendingCardTokenRequests = (ConcurrentHashMap<UUID, CompletableFuture<StripeCardTokenDTO>>) pendingCardTokenRequestsField.get(paymentService);
 
-        Field pendingSepaTokenRequestsField = PaymentServiceImpl.class.getDeclaredField("pendingSepaTokenRequests");
-        pendingSepaTokenRequestsField.setAccessible(true);
-        pendingSepaTokenRequests = (ConcurrentHashMap<UUID, CompletableFuture<StripeSepaTokenDTO>>) pendingSepaTokenRequestsField.get(paymentService);
     }
 
     @Test
@@ -201,45 +181,7 @@ class PaymentServiceImplTest {
         assertThatThrownBy(() -> paymentService.refundCharge(refundChargeRequestDTO, email)).isInstanceOf(TimeoutException.class);
     }
 
-    @Test
-    public void createCardToken_Success() throws Exception {
-        CompletableFuture<StripeCardTokenDTO> future = new CompletableFuture<>();
-        future.complete(stripeCardTokenDTO);
-        pendingCardTokenRequests.put(stripeCardTokenDTO.getCorrelationId(), future);
 
-        PaymentServiceImpl paymentServiceMock = mock(PaymentServiceImpl.class);
-        when(paymentServiceMock.createCardToken(stripeCardTokenDTO, email)).thenReturn(future.get());
-
-        assertEquals(stripeCardTokenDTO, paymentServiceMock.createCardToken(stripeCardTokenDTO, email));
-    }
-
-    @Test
-    void createCardToken_NoResponse() {
-        CompletableFuture<StripeCardTokenDTO> future = new CompletableFuture<>();
-        pendingCardTokenRequests.put(stripeCardTokenDTO.getCorrelationId(), future);
-
-        assertThatThrownBy(() -> paymentService.createCardToken(stripeCardTokenDTO, email)).isInstanceOf(TimeoutException.class);
-    }
-
-    @Test
-    public void createSepaToken_Success() throws Exception {
-        CompletableFuture<StripeSepaTokenDTO> future = new CompletableFuture<>();
-        future.complete(stripeSepaTokenDTO);
-        pendingSepaTokenRequests.put(stripeSepaTokenDTO.getCorrelationId(), future);
-
-        PaymentServiceImpl paymentServiceMock = mock(PaymentServiceImpl.class);
-        when(paymentServiceMock.createSepaToken(stripeSepaTokenDTO, email)).thenReturn(future.get());
-
-        assertEquals(stripeSepaTokenDTO, paymentServiceMock.createSepaToken(stripeSepaTokenDTO, email));
-    }
-
-    @Test
-    void createSepaToken_NoResponse() {
-        CompletableFuture<StripeSepaTokenDTO> future = new CompletableFuture<>();
-        pendingSepaTokenRequests.put(stripeSepaTokenDTO.getCorrelationId(), future);
-
-        assertThatThrownBy(() -> paymentService.createSepaToken(stripeSepaTokenDTO, email)).isInstanceOf(TimeoutException.class);
-    }
 
     @Test
     public void createSession_Success() throws Exception {
@@ -289,23 +231,7 @@ class PaymentServiceImplTest {
         assertThat(pendingRefundRequests).doesNotContainKey(correlationId.toString());
     }
 
-    @Test
-    void removePendingCardTokenRequestByCorrelationId_Success() {
-        CompletableFuture<StripeCardTokenDTO> future = new CompletableFuture<>();
-        pendingCardTokenRequests.put(correlationId, future);
 
-        assertThat(paymentService.removePendingCardTokenRequestByCorrelationId(correlationId)).isEqualTo(future);
-        assertThat(pendingCardTokenRequests).doesNotContainKey(correlationId);
-    }
-
-    @Test
-    void removePendingSepaTokenRequestByCorrelationId_Success() {
-        CompletableFuture<StripeSepaTokenDTO> future = new CompletableFuture<>();
-        pendingSepaTokenRequests.put(correlationId, future);
-
-        assertThat(paymentService.removePendingSepaTokenRequestByCorrelationId(correlationId)).isEqualTo(future);
-        assertThat(pendingSepaTokenRequests).doesNotContainKey(correlationId);
-    }
 
     @Test
     void removePendingCreatePaymentSessionRequestByCorrelationId_Success() {

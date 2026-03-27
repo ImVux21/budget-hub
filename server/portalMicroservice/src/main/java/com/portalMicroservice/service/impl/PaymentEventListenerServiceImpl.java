@@ -42,23 +42,7 @@ public class PaymentEventListenerServiceImpl implements PaymentEventListenerServ
         }
     }
 
-    @Override
-    @KafkaListener(topics = "create-card-token-response-topic", groupId = "stripe_card_token_group", concurrency = "10", containerFactory = "stripeCardTokenKafkaListenerContainerFactory")
-    public void handleCardTokenResponse(StripeCardTokenDTO response) {
-        CompletableFuture<StripeCardTokenDTO> future = paymentService.removePendingCardTokenRequestByCorrelationId(response.getCorrelationId());
-        if (future != null) {
-            future.complete(response);
-        }
-    }
 
-    @Override
-    @KafkaListener(topics = "create-sepa-token-response-topic", groupId = "stripe_sepa_token_group", concurrency = "10", containerFactory = "stripeSepaTokenKafkaListenerContainerFactory")
-    public void handleSepaTokenResponse(StripeSepaTokenDTO response) {
-        CompletableFuture<StripeSepaTokenDTO> future = paymentService.removePendingSepaTokenRequestByCorrelationId(response.getCorrelationId());
-        if (future != null) {
-            future.complete(response);
-        }
-    }
 
     @Override
     @KafkaListener(topics = "failed-to-cancel-payment-response", groupId = "failed_to_cancel_payment_response_group", concurrency = "10", containerFactory = "failedToCancelPaymentExceptionKafkaListenerContainerFactory")
@@ -96,23 +80,7 @@ public class PaymentEventListenerServiceImpl implements PaymentEventListenerServ
         }
     }
 
-    @Override
-    @KafkaListener(topics = "stripe-card-token-creation-exception-response", groupId = "stripe_card_token_creation_exception_response_group", concurrency = "10", containerFactory = "stripeCardTokenCreationExceptionKafkaListenerContainerFactory")
-    public void handleStripeCardTokenCreationException(StripeCardTokenCreationException errorPayload) {
-        CompletableFuture<StripeCardTokenDTO> future = paymentService.removePendingCardTokenRequestByCorrelationId(errorPayload.getCorrelationId());
-        if (future != null) {
-            future.completeExceptionally(new StripeCardTokenCreationException());
-        }
-    }
 
-    @Override
-    @KafkaListener(topics = "stripe-sepa-token-creation-exception-response", groupId = "stripe_sepa_token_creation_exception_response_group", concurrency = "10", containerFactory = "stripeSepaTokenCreationExceptionKafkaListenerContainerFactory")
-    public void handleStripeSepaTokenCreationException(StripeSepaTokenCreationException errorPayload) {
-        CompletableFuture<StripeSepaTokenDTO> future = paymentService.removePendingSepaTokenRequestByCorrelationId(errorPayload.getCorrelationId());
-        if (future != null) {
-            future.completeExceptionally(new StripeSepaTokenCreationException());
-        }
-    }
 
     @Override
     @KafkaListener(topics = "create-payment-session-response-topic", groupId = "payment_session_response_group", concurrency = "10", containerFactory = "sessionResponseKafkaListenerContainerFactory")

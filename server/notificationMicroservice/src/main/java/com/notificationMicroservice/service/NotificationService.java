@@ -11,5 +11,5 @@ public interface NotificationService {
     void handleEmailNotificationWithAttachmentRequest(NotificationRequestDTO notificationRequestDTO) throws IOException, FailedToSendEmailException, MessagingException;
     void retryFailedEmails() throws JsonProcessingException, FailedToSendEmailException;
     void handleEmailNotificationResetPassword(NotificationRequestDTO notificationRequestDTO) throws FailedToSendEmailException, MessagingException, IOException;
-    void handleEmailNotificationStripeReceipt(NotificationRequestDTO notificationRequestDTO) throws FailedToSendEmailException, MessagingException, IOException;
+    void handleEmailNotificationPaymentReceipt(NotificationRequestDTO notificationRequestDTO) throws FailedToSendEmailException, MessagingException, IOException;
 }

@@ -12,6 +12,7 @@ import {BudgetSubtypeComponent} from './pages/budget-subtype/budget-subtype.comp
 import {MovementsComponent} from './pages/movements/movements.component';
 import {InvoicesComponent} from './pages/invoices/invoices.component';
 import {PaymentsComponent} from './pages/payments/payments.component';
+import {PaymentSuccessComponent} from './pages/payment-success/payment-success.component';
 
 export const routes: Routes = [
   { path: '', component: LayoutComponent,
@@ -27,6 +28,7 @@ export const routes: Routes = [
       { path: 'movements', canActivate:[authGuard], component: MovementsComponent },
       { path: 'invoices', canActivate:[authGuard], component: InvoicesComponent },
       { path: 'payments', canActivate:[authGuard], component: PaymentsComponent },
+      { path: 'success', canActivate:[authGuard], component: PaymentSuccessComponent },
     ]
   }
 ];

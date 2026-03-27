@@ -26,10 +26,10 @@ public class NotificationRequestDTO {
             nullable = true)
     private String resetLink;
 
-    @Schema(description = "A URL link to the Stripe receipt, allowing users to view or download their receipt.",
-            example = "https://stripe.com/receipts/example123",
+    @Schema(description = "A URL link to the payment receipt, allowing users to view or download their receipt.",
+            example = "https://momo.vn/receipts/example123",
             nullable = true)
-    private String stripeReceiptUrl;
+    private String receiptUrl;
 
     @Schema(description = "The key for accessing the invoice file stored in S3. This is used to retrieve or delete the file associated with the invoice.",
             example = "invoice-1234567890-xyz.pdf",

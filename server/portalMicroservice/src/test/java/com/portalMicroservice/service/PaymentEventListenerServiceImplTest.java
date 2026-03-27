@@ -71,33 +71,7 @@ class PaymentEventListenerServiceImplTest {
         future.complete(null);
     }
 
-    @Test
-    void testHandleCardTokenResponse() {
-        StripeCardTokenDTO response = new StripeCardTokenDTO();
-        response.setCorrelationId(correlationId);
 
-        CompletableFuture<StripeCardTokenDTO> future = new CompletableFuture<>();
-        when(paymentService.removePendingCardTokenRequestByCorrelationId(response.getCorrelationId())).thenReturn(future);
-
-        paymentEventListenerService.handleCardTokenResponse(response);
-
-        verify(paymentService).removePendingCardTokenRequestByCorrelationId(response.getCorrelationId());
-        future.complete(response);
-    }
-
-    @Test
-    void testHandleSepaTokenResponse() {
-        StripeSepaTokenDTO response = new StripeSepaTokenDTO();
-        response.setCorrelationId(correlationId);
-
-        CompletableFuture<StripeSepaTokenDTO> future = new CompletableFuture<>();
-        when(paymentService.removePendingSepaTokenRequestByCorrelationId(response.getCorrelationId())).thenReturn(future);
-
-        paymentEventListenerService.handleSepaTokenResponse(response);
-
-        verify(paymentService).removePendingSepaTokenRequestByCorrelationId(response.getCorrelationId());
-        future.complete(response);
-    }
 
     @Test
     void testHandleFailedToCancelPaymentExceptionResponse() {
@@ -138,31 +112,7 @@ class PaymentEventListenerServiceImplTest {
         future.completeExceptionally(new RefundException());
     }
 
-    @Test
-    void testHandleStripeCardTokenCreationExceptionResponse() {
-        StripeCardTokenCreationException errorPayload = new StripeCardTokenCreationException(correlationId);
 
-        CompletableFuture<StripeCardTokenDTO> future = new CompletableFuture<>();
-        when(paymentService.removePendingCardTokenRequestByCorrelationId(errorPayload.getCorrelationId())).thenReturn(future);
-
-        paymentEventListenerService.handleStripeCardTokenCreationException(errorPayload);
-
-        verify(paymentService).removePendingCardTokenRequestByCorrelationId(errorPayload.getCorrelationId());
-        future.completeExceptionally(new StripeCardTokenCreationException());
-    }
-
-    @Test
-    void testHandleStripeSepaTokenCreationExceptionResponse() {
-        StripeSepaTokenCreationException errorPayload = new StripeSepaTokenCreationException(correlationId);
-
-        CompletableFuture<StripeSepaTokenDTO> future = new CompletableFuture<>();
-        when(paymentService.removePendingSepaTokenRequestByCorrelationId(errorPayload.getCorrelationId())).thenReturn(future);
-
-        paymentEventListenerService.handleStripeSepaTokenCreationException(errorPayload);
-
-        verify(paymentService).removePendingSepaTokenRequestByCorrelationId(errorPayload.getCorrelationId());
-        future.completeExceptionally(new StripeSepaTokenCreationException());
-    }
 
     @Test
     void testHandlePaymentSessionResponse() {

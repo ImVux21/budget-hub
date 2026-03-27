@@ -18,8 +18,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final KafkaTemplate<String, CreatePaymentDTO> kafkaCreatePaymentTemplate;
     private final KafkaTemplate<String, PaymentActionRequestDTO> kafkaPaymentActionTemplate;
     private final KafkaTemplate<String, RefundChargeRequestDTO> kafkaRefundTemplate;
-    private final KafkaTemplate<String, StripeCardTokenDTO> kafkaStripeCardTokenTemplate;
-    private final KafkaTemplate<String, StripeSepaTokenDTO> kafkaStripeSepaTokenTemplate;
+
     private final KafkaTemplate<String, SessionRequestDTO> kafkaSessionRequestTemplate;
 
     @Value("${kafka-timeout-duration}")
@@ -29,8 +28,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final ConcurrentHashMap<UUID, CompletableFuture<SessionResponseDTO>> pendingCreatePaymentSessionRequests = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, CompletableFuture<PaymentActionRequestDTO>> pendingActionRequests = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, CompletableFuture<RefundChargeRequestDTO>> pendingRefundRequests = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<UUID, CompletableFuture<StripeCardTokenDTO>> pendingCardTokenRequests = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<UUID, CompletableFuture<StripeSepaTokenDTO>> pendingSepaTokenRequests = new ConcurrentHashMap<>();
+
 
     @Override
     public CreatePaymentResponseDTO createPaymentIntent(CreatePaymentDTO createPaymentDTO, String email) throws ExecutionException, InterruptedException, TimeoutException {
@@ -66,23 +64,7 @@ public class PaymentServiceImpl implements PaymentService {
         future.get(TIMEOUT_DURATION, SECONDS);
     }
 
-    @Override
-    public StripeCardTokenDTO createCardToken(StripeCardTokenDTO request, String email) throws ExecutionException, InterruptedException, TimeoutException {
-        request.setCorrelationId(UUID.randomUUID());
-        CompletableFuture<StripeCardTokenDTO> future = new CompletableFuture<>();
-        pendingCardTokenRequests.put(request.getCorrelationId(), future);
-        kafkaStripeCardTokenTemplate.send("create-card-token-topic", email, request);
-        return future.get(TIMEOUT_DURATION, SECONDS);
-    }
 
-    @Override
-    public StripeSepaTokenDTO createSepaToken(StripeSepaTokenDTO request, String email) throws ExecutionException, InterruptedException, TimeoutException {
-        request.setCorrelationId(UUID.randomUUID());
-        CompletableFuture<StripeSepaTokenDTO> future = new CompletableFuture<>();
-        pendingSepaTokenRequests.put(request.getCorrelationId(), future);
-        kafkaStripeSepaTokenTemplate.send("create-sepa-token-topic", email, request);
-        return future.get(TIMEOUT_DURATION, SECONDS);
-    }
 
     @Override
     public SessionResponseDTO createPaymentSession(SessionRequestDTO request, String email) throws ExecutionException, InterruptedException, TimeoutException {
@@ -109,15 +91,6 @@ public class PaymentServiceImpl implements PaymentService {
         return pendingRefundRequests.remove(id);
     }
 
-    @Override
-    public CompletableFuture<StripeCardTokenDTO> removePendingCardTokenRequestByCorrelationId(UUID correlationId) {
-        return pendingCardTokenRequests.remove(correlationId);
-    }
-
-    @Override
-    public CompletableFuture<StripeSepaTokenDTO> removePendingSepaTokenRequestByCorrelationId(UUID correlationId) {
-        return pendingSepaTokenRequests.remove(correlationId);
-    }
 
     @Override
     public CompletableFuture<SessionResponseDTO> removePendingCreatePaymentSessionRequestByCorrelationId(UUID correlationId) {

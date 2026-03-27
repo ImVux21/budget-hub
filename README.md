@@ -32,7 +32,7 @@
 
 - **User Authentication**: Provides robust login and registration mechanisms with JWT token-based authentication to ensure secure user access across all services.
 - **Budget Management**: Enables users to create, track, and manage various budget types and subtypes, suppliers, financial transactions, and invoices, ensuring real-time visibility into financial health.
-- **Payment Processing**: Leverages Stripe for efficient and secure payment processing, including support for payment intents, refunds, and payment token management.
+- **Payment Processing**: Leverages MoMo for efficient and secure payment processing, including support for payment creation, refunds, and payment session management.
 - **Notification System**: A dedicated service that manages and sends various notifications, including transactional emails, payment updates, and account alerts, with support for retries and persistent tracking.
 - **Unified Service Access**: A centralized portal that serves as a single entry point for users to interact with the entire system, routing requests to the appropriate microservices seamlessly.
 
@@ -43,7 +43,7 @@
 1. **Portal Microservice**: The central gateway responsible for authenticating users, managing access control, and routing requests to the appropriate microservices within the system.
 2. **Authentication Microservice**: Handles secure user authentication and management, including sign-up, login, password recovery, and JWT token issuance and validation.
 3. **Budget Microservice**: Provides tools for organizing and managing financial budgets, including budget types, subtypes, movements (transactions), invoices, and supplier management. It includes built-in validation to prevent overspending and offers the ability to export movement reports in Excel format, which can be sent via email to users.
-4. **Payment Microservice**: Integrates with Stripe to securely process payments, manage payment intents, cancellations, refunds, and handle payment tokens, ensuring efficient transaction handling.
+4. **Payment Microservice**: Integrates with MoMo to securely process payments, manage payment intents, cancellations, refunds, and handle payment sessions, ensuring efficient transaction handling.
 5. **Notification Microservice**: Manages the creation and delivery of notifications, such as email alerts for payment confirmations, password resets, and transaction updates, with a system for tracking and retrying failed notifications.
 
 
@@ -61,7 +61,7 @@
 - **Spring Cloud OpenFeign**
 - **Java Mail Sender**
 - **AWS (S3)**
-- **Stripe API**
+- **MoMo API**
 - **Liquibase**
 - **Docker**
 - **Redis**
@@ -87,21 +87,21 @@ BudgetHub follows a microservices architecture, with independent services commun
 
 ## Overview
 
-The **Portal Microservice** is a comprehensive Spring Boot-based application that integrates with various components like **Stripe**, **Kafka**, **Redis**, and **email services** to provide a robust backend solution for managing financial and user operations. It supports functionalities such as payment handling, budget management, user authentication, email notifications, and reporting.
+The **Portal Microservice** is a comprehensive Spring Boot-based application that integrates with various components like **MoMo**, **Kafka**, **Redis**, and **email services** to provide a robust backend solution for managing financial and user operations. It supports functionalities such as payment handling, budget management, user authentication, email notifications, and reporting.
 
 This service is designed to handle operations asynchronously using Kafka, ensuring scalability and responsiveness. It also leverages Redis for distributed locking and retries to handle failures gracefully.
 
 
 ## Key Features
 
-### Payments and Stripe Integration
-- **Payment Intent Creation**: Initiates payment intents on Stripe and sends responses via Kafka.
-- **Payment Confirmation**: Handles payment intent confirmation, including retries for failed attempts.
-- **Payment Cancellation**: Allows for canceling a payment intent when required.
-- **Refunds**: Handles refunds for completed payments via Stripe.
-- **Payment Token Creation**: Generates payment tokens for credit cards and SEPA direct debit payments.
-- **Webhooks**: Listens to Stripe events like payment success, charge updates, and cancellations.
-- **Invoice Management**: Issues invoices based on successful Stripe payments or refund events, and sends them via email to the corresponding user.
+### Payments and MoMo Integration
+- **Payment Intent Creation**: Initiates payment requests on MoMo and sends responses via Kafka.
+- **Payment Confirmation**: Handles payment confirmation, including retries for failed attempts.
+- **Payment Cancellation**: Allows for canceling a payment when required.
+- **Refunds**: Handles refunds for completed payments via MoMo.
+- **Payment Session Creation**: Creates MoMo payment sessions for different payment methods.
+- **Webhooks**: Listens to MoMo IPN (Instant Payment Notification) events like payment success and cancellations.
+- **Invoice Management**: Issues invoices based on successful MoMo payments or refund events, and sends them via email to the corresponding user.
 - **Retries**: Automatically retries failed payments based on configured retry policies.
 
 ### Financial Management
@@ -117,7 +117,7 @@ This service is designed to handle operations asynchronously using Kafka, ensuri
 ### Notifications
 - **Send Email Notifications with Attachments**: Sends emails with optional attachments, such as exported reports or receipts.
 - **Password Reset Notifications**: Sends password reset links via HTML-formatted emails.
-- **Stripe Receipt Notifications**: Sends users a receipt link for completed payments on Stripe.
+- **Payment Receipt Notifications**: Sends users a receipt notification for completed payments on MoMo.
 - **Failed Email Retry**: Automatically retries sending failed emails at scheduled intervals.
 - **Distributed Locking**: Uses Redis to manage distributed locks, ensuring emails aren't retried simultaneously.
 
@@ -134,7 +134,7 @@ This service is designed to handle operations asynchronously using Kafka, ensuri
 
 ## Architecture
 
-The **Portal Microservice** is built with a microservices architecture, where each module interacts with Kafka topics for communication. Redis is used for distributed locking and retries, while Stripe handles payment processing. Each operation uses unique `correlationId`s for seamless asynchronous request-response flows.
+The **Portal Microservice** is built with a microservices architecture, where each module interacts with Kafka topics for communication. Redis is used for distributed locking and retries, while MoMo handles payment processing. Each operation uses unique `correlationId`s for seamless asynchronous request-response flows.
 
 ## Endpoints
 
@@ -171,7 +171,7 @@ The service is built using Spring Boot with JWT-based authentication and is desi
 
 ## Overview
 
-The **Notification Microservice** is designed to manage email notifications within a distributed system. It handles the sending of various types of email notifications, including export reports, password reset requests, and Stripe receipt notifications. The service integrates with Kafka for asynchronous message handling, Redis for distributed locking, and utilizes Spring Boot for microservice architecture.
+The **Notification Microservice** is designed to manage email notifications within a distributed system. It handles the sending of various types of email notifications, including export reports, password reset requests, and payment receipt notifications. The service integrates with Kafka for asynchronous message handling, Redis for distributed locking, and utilizes Spring Boot for microservice architecture.
 
 This microservice ensures reliable and scalable delivery of email notifications, retries failed email attempts, and supports email attachments.
 
@@ -179,7 +179,7 @@ This microservice ensures reliable and scalable delivery of email notifications,
 
 - **Send Email Notification with Attachment**: Handles email notifications with an optional attachment, such as export reports.
 - **Password Reset Notifications**: Sends email notifications for password reset requests, including HTML-formatted content with reset links.
-- **Stripe Receipt Notifications**: Sends email notifications with a link to the user's receipt from Stripe.
+- **Payment Receipt Notifications**: Sends email notifications with a receipt for completed payments via MoMo.
 - **Failed Email Retry**: Automatically retries sending failed emails at scheduled intervals.
 - **Distributed Locking**: Uses Redis for managing distributed locks to avoid simultaneous retries of failed emails.
 
@@ -210,17 +210,17 @@ The **Budget Microservice** ensures seamless data flow and scalability by utiliz
 
 ## Overview
 
-The **Payment Microservice** is a Spring Boot-based service that integrates with Stripe for handling payments, including creating payment intents, canceling and confirming payments, issuing refunds, and managing payment tokens. This service listens to various Kafka topics to handle different payment actions such as payment creation, confirmation, and refund requests.
+The **Payment Microservice** is a Spring Boot-based service that integrates with MoMo for handling payments, including creating payment requests, canceling and confirming payments, issuing refunds, and managing payment sessions. This service listens to various Kafka topics to handle different payment actions such as payment creation, confirmation, and refund requests.
 
-Additionally, it provides webhook handling to interact with Stripe's real-time event notifications.
+Additionally, it provides webhook handling to interact with MoMo's IPN (Instant Payment Notification) real-time event notifications.
 
 ### Key Features
 
-- **Payment Intent Creation**: Initiates payment intents on Stripe and sends responses via Kafka.
-- **Payment Confirmation**: Handles payment intent confirmation, including retries for failed attempts.
-- **Payment Cancellation**: Allows for canceling a payment intent when required.
-- **Refunds**: Handles refunds for completed payments via Stripe.
-- **Payment Token Creation**: Generates payment tokens for credit cards and SEPA direct debit payments.
-- **Webhooks**: Listens to Stripe events like payment success, charge updates, and cancellations.
-- **Invoice Management**: Issues invoices based on successful Stripe payments or refund events, and sends them via email to the corresponding user.
+- **Payment Intent Creation**: Initiates payment requests on MoMo and sends responses via Kafka.
+- **Payment Confirmation**: Handles payment confirmation, including retries for failed attempts.
+- **Payment Cancellation**: Allows for canceling a payment when required.
+- **Refunds**: Handles refunds for completed payments via MoMo.
+- **Payment Session Creation**: Creates MoMo payment sessions for different payment methods.
+- **Webhooks**: Listens to MoMo IPN events like payment success, charge updates, and cancellations.
+- **Invoice Management**: Issues invoices based on successful MoMo payments or refund events, and sends them via email to the corresponding user.
 - **Retries**: Automatically retries failed payments based on configured retry policies.

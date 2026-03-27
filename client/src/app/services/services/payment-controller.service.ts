@@ -11,20 +11,14 @@ import { cancelPayment } from '../fn/payment-controller/cancel-payment';
 import { CancelPayment$Params } from '../fn/payment-controller/cancel-payment';
 import { confirmPayment } from '../fn/payment-controller/confirm-payment';
 import { ConfirmPayment$Params } from '../fn/payment-controller/confirm-payment';
-import { createCardToken } from '../fn/payment-controller/create-card-token';
-import { CreateCardToken$Params } from '../fn/payment-controller/create-card-token';
 import { createPaymentIntent } from '../fn/payment-controller/create-payment-intent';
 import { CreatePaymentIntent$Params } from '../fn/payment-controller/create-payment-intent';
 import { CreatePaymentResponseDto } from '../models/create-payment-response-dto';
 import { createPaymentSession } from '../fn/payment-controller/create-payment-session';
 import { CreatePaymentSession$Params } from '../fn/payment-controller/create-payment-session';
-import { createSepaToken } from '../fn/payment-controller/create-sepa-token';
-import { CreateSepaToken$Params } from '../fn/payment-controller/create-sepa-token';
 import { refundCharge } from '../fn/payment-controller/refund-charge';
 import { RefundCharge$Params } from '../fn/payment-controller/refund-charge';
 import { SessionResponseDto } from '../models/session-response-dto';
-import { StripeCardTokenDto } from '../models/stripe-card-token-dto';
-import { StripeSepaTokenDto } from '../models/stripe-sepa-token-dto';
 
 
 /**
@@ -66,39 +60,6 @@ export class PaymentControllerService extends BaseService {
   refundCharge(params: RefundCharge$Params, context?: HttpContext): Observable<string> {
     return this.refundCharge$Response(params, context).pipe(
       map((r: StrictHttpResponse<string>): string => r.body)
-    );
-  }
-
-  /** Path part for operation `createSepaToken()` */
-  static readonly CreateSepaTokenPath = '/api/v1/payment/create-sepa-token';
-
-  /**
-   * Create SEPA Token.
-   *
-   * Creates a Stripe SEPA token from the provided bank account details.
-   *
-   * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `createSepaToken()` instead.
-   *
-   * This method sends `application/json` and handles request body of type `application/json`.
-   */
-  createSepaToken$Response(params: CreateSepaToken$Params, context?: HttpContext): Observable<StrictHttpResponse<StripeSepaTokenDto>> {
-    return createSepaToken(this.http, this.rootUrl, params, context);
-  }
-
-  /**
-   * Create SEPA Token.
-   *
-   * Creates a Stripe SEPA token from the provided bank account details.
-   *
-   * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `createSepaToken$Response()` instead.
-   *
-   * This method sends `application/json` and handles request body of type `application/json`.
-   */
-  createSepaToken(params: CreateSepaToken$Params, context?: HttpContext): Observable<StripeSepaTokenDto> {
-    return this.createSepaToken$Response(params, context).pipe(
-      map((r: StrictHttpResponse<StripeSepaTokenDto>): StripeSepaTokenDto => r.body)
     );
   }
 
@@ -165,39 +126,6 @@ export class PaymentControllerService extends BaseService {
   createPaymentIntent(params: CreatePaymentIntent$Params, context?: HttpContext): Observable<CreatePaymentResponseDto> {
     return this.createPaymentIntent$Response(params, context).pipe(
       map((r: StrictHttpResponse<CreatePaymentResponseDto>): CreatePaymentResponseDto => r.body)
-    );
-  }
-
-  /** Path part for operation `createCardToken()` */
-  static readonly CreateCardTokenPath = '/api/v1/payment/create-card-token';
-
-  /**
-   * Create Card Token.
-   *
-   * Creates a Stripe card token from the provided card details.
-   *
-   * This method provides access to the full `HttpResponse`, allowing access to response headers.
-   * To access only the response body, use `createCardToken()` instead.
-   *
-   * This method sends `application/json` and handles request body of type `application/json`.
-   */
-  createCardToken$Response(params: CreateCardToken$Params, context?: HttpContext): Observable<StrictHttpResponse<StripeCardTokenDto>> {
-    return createCardToken(this.http, this.rootUrl, params, context);
-  }
-
-  /**
-   * Create Card Token.
-   *
-   * Creates a Stripe card token from the provided card details.
-   *
-   * This method provides access only to the response body.
-   * To access the full response (for headers, for example), `createCardToken$Response()` instead.
-   *
-   * This method sends `application/json` and handles request body of type `application/json`.
-   */
-  createCardToken(params: CreateCardToken$Params, context?: HttpContext): Observable<StripeCardTokenDto> {
-    return this.createCardToken$Response(params, context).pipe(
-      map((r: StrictHttpResponse<StripeCardTokenDto>): StripeCardTokenDto => r.body)
     );
   }
 

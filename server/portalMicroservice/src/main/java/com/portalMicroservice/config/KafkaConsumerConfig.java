@@ -3,8 +3,7 @@ package com.portalMicroservice.config;
 import com.portalMicroservice.dto.budget.*;
 import com.portalMicroservice.dto.payment.CreatePaymentResponseDTO;
 import com.portalMicroservice.dto.payment.SessionResponseDTO;
-import com.portalMicroservice.dto.payment.StripeCardTokenDTO;
-import com.portalMicroservice.dto.payment.StripeSepaTokenDTO;
+
 import com.portalMicroservice.exception.budget.*;
 import com.portalMicroservice.exception.payment.*;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
@@ -507,47 +506,6 @@ public class KafkaConsumerConfig {
         return factory;
     }
 
-    @Bean
-    public ConsumerFactory<String, StripeCardTokenDTO> stripeCardTokenConsumerFactory() {
-        Map<String, Object> config = new HashMap<>();
-        config.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
-        config.put(ConsumerConfig.GROUP_ID_CONFIG, "stripe_card_token_group");
-        config.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-        config.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JsonDeserializer.class);
-        JsonDeserializer<StripeCardTokenDTO> jsonDeserializer = new JsonDeserializer<>(StripeCardTokenDTO.class);
-        jsonDeserializer.setRemoveTypeHeaders(false);
-        jsonDeserializer.setUseTypeMapperForKey(true);
-        jsonDeserializer.addTrustedPackages("*");
-        return new DefaultKafkaConsumerFactory<>(config, new StringDeserializer(), jsonDeserializer);
-    }
-
-    @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, StripeCardTokenDTO> stripeCardTokenKafkaListenerContainerFactory() {
-        ConcurrentKafkaListenerContainerFactory<String, StripeCardTokenDTO> factory = new ConcurrentKafkaListenerContainerFactory<>();
-        factory.setConsumerFactory(stripeCardTokenConsumerFactory());
-        return factory;
-    }
-
-    @Bean
-    public ConsumerFactory<String, StripeSepaTokenDTO> stripeSepaTokenConsumerFactory() {
-        Map<String, Object> config = new HashMap<>();
-        config.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
-        config.put(ConsumerConfig.GROUP_ID_CONFIG, "stripe_sepa_token_group");
-        config.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-        config.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JsonDeserializer.class);
-        JsonDeserializer<StripeSepaTokenDTO> jsonDeserializer = new JsonDeserializer<>(StripeSepaTokenDTO.class);
-        jsonDeserializer.setRemoveTypeHeaders(false);
-        jsonDeserializer.setUseTypeMapperForKey(true);
-        jsonDeserializer.addTrustedPackages("*");
-        return new DefaultKafkaConsumerFactory<>(config, new StringDeserializer(), jsonDeserializer);
-    }
-
-    @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, StripeSepaTokenDTO> stripeSepaTokenKafkaListenerContainerFactory() {
-        ConcurrentKafkaListenerContainerFactory<String, StripeSepaTokenDTO> factory = new ConcurrentKafkaListenerContainerFactory<>();
-        factory.setConsumerFactory(stripeSepaTokenConsumerFactory());
-        return factory;
-    }
 
     @Bean
     public ConsumerFactory<String, FailedToCancelPaymentException> failedToCancelPaymentExceptionConsumerFactory() {
@@ -633,47 +591,6 @@ public class KafkaConsumerConfig {
         return factory;
     }
 
-    @Bean
-    public ConsumerFactory<String, StripeCardTokenCreationException> stripeCardTokenCreationExceptionConsumerFactory() {
-        Map<String, Object> config = new HashMap<>();
-        config.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
-        config.put(ConsumerConfig.GROUP_ID_CONFIG, "stripe_card_token_creation_exception_response_group");
-        config.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-        config.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JsonDeserializer.class);
-        JsonDeserializer<StripeCardTokenCreationException> jsonDeserializer = new JsonDeserializer<>(StripeCardTokenCreationException.class);
-        jsonDeserializer.setRemoveTypeHeaders(false);
-        jsonDeserializer.setUseTypeMapperForKey(true);
-        jsonDeserializer.addTrustedPackages("*");
-        return new DefaultKafkaConsumerFactory<>(config, new StringDeserializer(), jsonDeserializer);
-    }
-
-    @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, StripeCardTokenCreationException> stripeCardTokenCreationExceptionKafkaListenerContainerFactory() {
-        ConcurrentKafkaListenerContainerFactory<String, StripeCardTokenCreationException> factory = new ConcurrentKafkaListenerContainerFactory<>();
-        factory.setConsumerFactory(stripeCardTokenCreationExceptionConsumerFactory());
-        return factory;
-    }
-
-    @Bean
-    public ConsumerFactory<String, StripeSepaTokenCreationException> stripeSepaTokenCreationExceptionConsumerFactory() {
-        Map<String, Object> config = new HashMap<>();
-        config.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
-        config.put(ConsumerConfig.GROUP_ID_CONFIG, "stripe_sepa_token_creation_exception_response_group");
-        config.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-        config.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JsonDeserializer.class);
-        JsonDeserializer<StripeSepaTokenCreationException> jsonDeserializer = new JsonDeserializer<>(StripeSepaTokenCreationException.class);
-        jsonDeserializer.setRemoveTypeHeaders(false);
-        jsonDeserializer.setUseTypeMapperForKey(true);
-        jsonDeserializer.addTrustedPackages("*");
-        return new DefaultKafkaConsumerFactory<>(config, new StringDeserializer(), jsonDeserializer);
-    }
-
-    @Bean
-    public ConcurrentKafkaListenerContainerFactory<String, StripeSepaTokenCreationException> stripeSepaTokenCreationExceptionKafkaListenerContainerFactory() {
-        ConcurrentKafkaListenerContainerFactory<String, StripeSepaTokenCreationException> factory = new ConcurrentKafkaListenerContainerFactory<>();
-        factory.setConsumerFactory(stripeSepaTokenCreationExceptionConsumerFactory());
-        return factory;
-    }
 
     @Bean
     public ConsumerFactory<String, SessionResponseDTO> sessionResponseConsumerFactory() {

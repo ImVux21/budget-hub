@@ -54,9 +54,9 @@ public class NotificationServiceImpl implements NotificationService {
     }
 
     @Override
-    @KafkaListener(topics = "notification-stripe-receipt", groupId = "notification_group", concurrency = "10", containerFactory = "notificationRequestKafkaListenerContainerFactory")
-    public void handleEmailNotificationStripeReceipt(NotificationRequestDTO notificationRequestDTO) throws FailedToSendEmailException {
-        handleEmailNotification(notificationRequestDTO, "stripe-receipt");
+    @KafkaListener(topics = "notification-payment-receipt", groupId = "notification_group", concurrency = "10", containerFactory = "notificationRequestKafkaListenerContainerFactory")
+    public void handleEmailNotificationPaymentReceipt(NotificationRequestDTO notificationRequestDTO) throws FailedToSendEmailException {
+        handleEmailNotification(notificationRequestDTO, "payment-receipt");
     }
 
     @Override
@@ -97,7 +97,7 @@ public class NotificationServiceImpl implements NotificationService {
             } else if (notification.getBody().contains("password")) {
                 handleEmailNotificationResetPassword(notificationMapper.toDTO(notification));
             } else {
-                handleEmailNotificationStripeReceipt(notificationMapper.toDTO(notification));
+                handleEmailNotificationPaymentReceipt(notificationMapper.toDTO(notification));
             }
 
             notification.setStatus(SENT);

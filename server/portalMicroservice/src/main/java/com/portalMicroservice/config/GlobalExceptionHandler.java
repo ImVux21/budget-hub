@@ -235,18 +235,6 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(errorResponse, ex.getStatus());
     }
 
-    @ExceptionHandler(StripeCardTokenCreationException.class)
-    public ResponseEntity<ErrorResponse> handleStripeCardTokenCreationException(StripeCardTokenCreationException ex) {
-        ErrorResponse errorResponse = new ErrorResponse(ex.getMessage(), ex.getStatus().value(), ex.getErrorCode());
-        return new ResponseEntity<>(errorResponse, ex.getStatus());
-    }
-
-    @ExceptionHandler(StripeSepaTokenCreationException.class)
-    public ResponseEntity<ErrorResponse> handleStripeSepaTokenCreationException(StripeSepaTokenCreationException ex) {
-        ErrorResponse errorResponse = new ErrorResponse(ex.getMessage(), ex.getStatus().value(), ex.getErrorCode());
-        return new ResponseEntity<>(errorResponse, ex.getStatus());
-    }
-
     @ExceptionHandler(PaymentSessionException.class)
     public ResponseEntity<ErrorResponse> handlePaymentSessionException(PaymentSessionException ex) {
         ErrorResponse errorResponse = new ErrorResponse(ex.getMessage(), ex.getStatus().value(), ex.getErrorCode());

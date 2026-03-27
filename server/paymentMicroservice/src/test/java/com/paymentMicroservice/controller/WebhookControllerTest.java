@@ -23,36 +23,35 @@ public class WebhookControllerTest {
 
     private MockMvc mockMvc;
 
-    private String sigHeader;
-
     @BeforeEach
     public void setUp() {
         openMocks(this);
         mockMvc = MockMvcBuilders.standaloneSetup(webhookController).build();
-        sigHeader = "mocked-signature";
     }
 
     @Test
-    public void testHandleStripeEvents_Success() throws Exception {
+    public void testHandleMomoEvents_Success() throws Exception {
         String payload = "{\"event\":\"payment_success\"}";
 
-        mockMvc.perform(post("/api/v1/webhook/stripe")
-                        .header("Stripe-Signature", sigHeader)
+        doNothing().when(webhookService).handleWebhookEvents(anyMap());
+
+        mockMvc.perform(post("/api/v1/webhook/momo")
                         .content(payload)
                         .contentType("application/json"))
-                .andExpect(status().isOk());
+                .andExpect(status().isNoContent());
 
-        verify(webhookService, times(1)).handleWebhookEvents(payload, sigHeader);
+        verify(webhookService, times(1)).handleWebhookEvents(anyMap());
     }
 
     @Test
-    public void testHandleStripeEvents_InvalidPayload() throws Exception {
-        mockMvc.perform(post("/api/v1/webhook/stripe")
-                        .header("Stripe-Signature", sigHeader)
-                        .content("")
+    public void testHandleMomoEvents_InvalidPayload() throws Exception {
+        doThrow(new RuntimeException("Invalid Signature")).when(webhookService).handleWebhookEvents(anyMap());
+
+        mockMvc.perform(post("/api/v1/webhook/momo")
+                        .content("{\"event\":\"invalid\"}")
                         .contentType("application/json"))
                 .andExpect(status().isBadRequest());
 
-        verify(webhookService, never()).handleWebhookEvents(anyString(), anyString());
+        verify(webhookService, times(1)).handleWebhookEvents(anyMap());
     }
 }

@@ -18,7 +18,7 @@ public class NotificationUtils {
     public static String getDefaultBodyMessage(String notificationType, NotificationRequestDTO notificationRequestDTO) {
         return switch (notificationType) {
             case "reset-password" -> "We received a request to reset your password. Please check your email for further instructions.";
-            case "stripe-receipt" -> "Your Stripe receipt has been generated: " + notificationRequestDTO.getStripeReceiptUrl();
+            case "payment-receipt" -> "Your payment receipt has been generated: " + notificationRequestDTO.getReceiptUrl();
             default -> "Notification was processed without additional details.";
         };
     }
@@ -27,7 +27,7 @@ public class NotificationUtils {
         switch (notificationType) {
             case "export-report" -> prepareExportReportNotification(notification, notificationRequestDTO);
             case "reset-password" -> prepareResetPasswordNotification(notification, notificationRequestDTO);
-            case "stripe-receipt" -> prepareStripeReceiptNotification(notification, notificationRequestDTO);
+            case "payment-receipt" -> preparePaymentReceiptNotification(notification, notificationRequestDTO);
         }
     }
 
@@ -53,10 +53,10 @@ public class NotificationUtils {
         notification.setBody(htmlContent);
     }
 
-    private static void prepareStripeReceiptNotification(Notification notification, NotificationRequestDTO notificationRequestDTO) {
+    private static void preparePaymentReceiptNotification(Notification notification, NotificationRequestDTO notificationRequestDTO) {
         notification.setType(EMAIL);
         notification.setRecipient(notificationRequestDTO.getRecipient());
-        notification.setSubject("Your Receipt from Stripe");
+        notification.setSubject("Your Payment Receipt");
 
         String htmlContent = "<html>"
                 + "<body style='font-family: Arial, sans-serif; line-height: 1.6;'>"
@@ -65,7 +65,7 @@ public class NotificationUtils {
                 + "<p>Dear Customer,</p>"
                 + "<p>We’ve processed your request successfully. You can view or download your receipt using the link below:</p>"
                 + "<p style='text-align: center;'>"
-                + "<a href='" + notificationRequestDTO.getStripeReceiptUrl() + "' style='background-color: #4CAF50; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block;'>View Receipt</a>"
+                + "<a href='" + notificationRequestDTO.getReceiptUrl() + "' style='background-color: #4CAF50; color: white; padding: 10px 20px; text-decoration: none; border-radius: 5px; display: inline-block;'>View Receipt</a>"
                 + "</p>"
                 + "<p>If you have any questions, feel free to contact us at support@example.com.</p>"
                 + "<p style='font-size: 12px; color: #888;'>This email was sent from an unmonitored address. Please do not reply.</p>"

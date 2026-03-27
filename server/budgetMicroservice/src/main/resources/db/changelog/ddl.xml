@@ -143,7 +143,7 @@
             <column name="description" type="${text.type}">
                 <constraints nullable="false"/>
             </column>
-            <column name="stripe_receipt_url" type="${text.type}">
+            <column name="receipt_url" type="${text.type}">
                 <constraints nullable="true"/>
             </column>
             <column name="file_key" type="${varchar.type}">

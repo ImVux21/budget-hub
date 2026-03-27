@@ -89,35 +89,6 @@ public class PaymentController {
         return ResponseEntity.noContent().build();
     }
 
-    @Operation(
-            summary = "Create Card Token",
-            description = "Creates a Stripe card token from the provided card details.",
-            security = @SecurityRequirement(name = "bearerAuth")
-    )
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Successfully created card token"),
-            @ApiResponse(responseCode = "400", description = "Invalid card details")
-    })
-    @PreAuthorize("permitAll()")
-    @PostMapping("/create-card-token")
-    public ResponseEntity<StripeCardTokenDTO> createCardToken(@Valid @RequestBody StripeCardTokenDTO request) throws ExecutionException, InterruptedException, TimeoutException {
-        return ResponseEntity.ok(paymentService.createCardToken(request, jwtService.getEmailFromRequest()));
-    }
-
-    @Operation(
-            summary = "Create SEPA Token",
-            description = "Creates a Stripe SEPA token from the provided bank account details.",
-            security = @SecurityRequirement(name = "bearerAuth")
-    )
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Successfully created SEPA token"),
-            @ApiResponse(responseCode = "400", description = "Invalid bank details")
-    })
-    @PreAuthorize("permitAll()")
-    @PostMapping("/create-sepa-token")
-    public ResponseEntity<StripeSepaTokenDTO> createSepaToken(@Valid @RequestBody StripeSepaTokenDTO request) throws ExecutionException, InterruptedException, TimeoutException {
-        return ResponseEntity.ok(paymentService.createSepaToken(request, jwtService.getEmailFromRequest()));
-    }
 
     @Operation(
             summary = "Create Payment Session",
